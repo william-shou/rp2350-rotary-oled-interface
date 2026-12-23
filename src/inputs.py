@@ -17,7 +17,6 @@ class InputManager:
 
         self._last_press = {name: 0 for name in self.buttons}
 
-        # 4. Attach hardware interrupt to clk
         self.clk.irq(trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING, handler=self._rotary_irq)
 
     def _rotary_irq(self, pin):
