@@ -1,13 +1,14 @@
 from machine import Pin
 import time
 
+
 class InputManager:
     _TRANSITIONS = {
         (0b00, 0b01): -1, (0b01, 0b11): -1, (0b11, 0b10): -1, (0b10, 0b00): -1,
         (0b00, 0b10): +1, (0b10, 0b11): +1, (0b11, 0b01): +1, (0b01, 0b00): +1,
     }
 
-    def __init__(self, clk_pin=4, dt_pin=3, enc_btn_pin=2, back_pin=6, home_pin=7):
+    def __init__(self, clk_pin=4, dt_pin=3, enc_btn_pin=2, back_pin=6, home_pin=5):
         self.clk = Pin(clk_pin, Pin.IN, Pin.PULL_UP)
         self.dt = Pin(dt_pin, Pin.IN, Pin.PULL_UP)
 
@@ -17,6 +18,7 @@ class InputManager:
             "home": Pin(home_pin, Pin.IN, Pin.PULL_UP),
         }
 
+        self._delta = 0
         self._raw_delta = 0
         self._state = (self.clk.value() << 1) | self.dt.value()
         self._last_press = {name: 0 for name in self.buttons}
@@ -27,13 +29,21 @@ class InputManager:
     def _rotary_irq(self, pin):
         new_state = (self.clk.value() << 1) | self.dt.value()
         move = self._TRANSITIONS.get((self._state, new_state), 0)
-        self._raw_delta += move
         self._state = new_state
 
+        if move != 0:
+            self._raw_delta += move
+            if new_state == 0b11:
+                if self._raw_delta >= 2:
+                    self._delta += 1
+                elif self._raw_delta <= -2:
+                    self._delta -= 1
+                self._raw_delta = 0
+
     def get_delta(self):
-        step = self._raw_delta // 4
-        self._raw_delta -= step * 4
-        return step
+        d = self._delta
+        self._delta = 0
+        return d
 
     def was_pressed(self, name, debounce_ms=200):
         now = time.ticks_ms()
