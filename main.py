@@ -6,7 +6,7 @@ from src.inputs import InputManager
 from src.state_machine import StateMachine
 from src.ui import DisplayUI
 
-i2c = SoftI2C(sda=Pin(0), scl=Pin(1), freq=10000)
+i2c = SoftI2C(sda=Pin(0), scl=Pin(1), freq=100000)
 time.sleep_ms(200)
 oled = ssd1306.SSD1306_I2C(128, 64, i2c)
 led = Pin("LED", Pin.OUT)
@@ -15,6 +15,7 @@ inputs = InputManager()
 sm = StateMachine()
 ui = DisplayUI(oled)
 
+last_contrast = sm.contrast
 oled.contrast(sm.contrast)
 led.value(sm.led_on)
 ui.render(sm)
@@ -39,7 +40,9 @@ while True:
 
     if changed:
         led.value(sm.led_on)
-        oled.contrast(sm.contrast)
+        if sm.contrast != last_contrast:
+            oled.contrast(sm.contrast)
+            last_contrast = sm.contrast
         ui.render(sm)
 
     time.sleep_ms(10)

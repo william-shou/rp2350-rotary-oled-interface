@@ -17,7 +17,7 @@ class InputManager:
 
         self._last_press = {name: 0 for name in self.buttons}
 
-        self.clk.irq(trigger=Pin.IRQ_FALLING | Pin.IRQ_RISING, handler=self._rotary_irq)
+        self.clk.irq(trigger=Pin.IRQ_FALLING, handler=self._rotary_irq)
 
     def _rotary_irq(self, pin):
         curr_clk = self.clk.value()
